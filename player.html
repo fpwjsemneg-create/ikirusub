@@ -150,9 +150,9 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
 <script>
 const params=new URLSearchParams(location.search);
 const requested=params.get('v');
-const item=(Array.isArray(VIDEOS)&&VIDEOS.find(v=>v.id===requested))||(Array.isArray(VIDEOS)&&VIDEOS[0])||{id:'dN0o20Hi9-w',title:document.title,srt:'subtitles.srt'};
+const item=(Array.isArray(VIDEOS)&&VIDEOS.find(v=>v.id===requested))||(Array.isArray(VIDEOS)&&VIDEOS[0])||{id:'dN0o20Hi9-w',title:document.title,srt:'kiraouta.srt'};
 const VIDEO_ID=item.id;
-const SRT_FILE=item.srt||'subtitles.srt';
+const SRT_FILE=item.srt||'kiraouta.srt';
 document.title=item.title||document.title;
 const titleEl=document.getElementById('pageTitle');
 if(titleEl&&item.title) titleEl.textContent=item.title;
