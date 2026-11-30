@@ -70,7 +70,19 @@ th{
   text-decoration:none;
 }
 .title a:hover{color:#e00000;text-decoration:underline}
-.date{text-align:center;white-space:nowrap;width:110px}
+.origin{
+  text-align:left;
+  white-space:normal;
+  word-break:break-all;
+  width:280px;
+}
+.origin a{
+  color:#0000cc;
+  font-weight:700;
+  text-decoration:none;
+  font-size:16px;
+}
+.origin a:hover{color:#e00000;text-decoration:underline}
 .empty{text-align:center;padding:18px;color:#333}
 .note{
   margin:12px 0 0;
@@ -79,66 +91,10 @@ th{
   color:#aaa;
 }
 .note .point{color:#e00000}
-.playlist{margin-top:22px}
-.playlist h2{
-  margin:0 0 8px;
-  font-size:16px;
-  text-align:center;
-  color:#fff;
-}
-.playlist h2 .point{color:#e00000}
-.playlist-box{
-  position:relative;
-  width:100%;
-  aspect-ratio:16/9;
-  background:#111;
-  border:3px ridge #bbb;
-  overflow:hidden;
-}
-.playlist-box iframe{
-  position:absolute;
-  inset:0;
-  width:100% !important;
-  height:100% !important;
-  border:0;
-}
-.ytlist{
-  margin-top:0;
-  background:#0f0f0f;
-  border:1px solid #272727;
-  border-top:0;
-}
-.ytrow{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  padding:8px 10px;
-  color:#fff;
-  text-decoration:none;
-  border-top:1px solid #272727;
-}
-.ytrow:hover{background:#272727}
-.ytrow.on{background:#272727}
-.ytnum{width:18px;color:#aaa;font-size:13px;text-align:right;flex:none}
-.ytthumb{
-  width:120px;
-  height:68px;
-  object-fit:cover;
-  background:#000;
-  flex:none;
-}
-.ytmeta{min-width:0}
-.yttitle{
-  font-size:14px;
-  line-height:1.35;
-  font-weight:600;
-}
-.ytchan{margin-top:3px;color:#aaa;font-size:12px}
+.ytlink{color:#8bd3c7;font-weight:700}
 @media(max-width:640px){
-  .date{display:none}
   .thumb{width:96px;height:72px}
 }
-.ytlink{color:#8bd3c7;font-weight:700}
 </style>
 </head>
 <body>
@@ -151,18 +107,13 @@ th{
         <tr>
           <th>썸네일</th>
           <th>제목</th>
-          <th>원본</th>
+          <th class="origin">원본</th>
         </tr>
       </thead>
       <tbody id="list"></tbody>
     </table>
   </div>
-  <div class="playlist">
-
-    <p class="lead"></p>
-    </div>
-    <p class="note"><a class="ytlink" href="https://www.youtube.com/playlist?list=PLYILGzHqKnis" target="_blank" rel="noopener">이키루모노타치 데스노트 재생목록</a></p>
-  </div>
+  <p class="note"><a class="ytlink" href="https://www.youtube.com/playlist?list=PLYILGzHqKnis" target="_blank" rel="noopener">이키루모노타치 데스노트 재생목록</a></p>
   <p class="note"><span class="point">by 냐크</span></p>
 </div>
 <script src="catalog.js"></script>
@@ -178,16 +129,20 @@ if(!videos.length){
     const thumbCell=thumb
       ?'<a href="'+href+'"><img class="thumb" src="'+thumb+'" alt=""></a>'
       :'<a href="'+href+'"><span class="thumb"></span></a>';
+    const origin=v.origin||(v.id?('https://www.youtube.com/watch?v='+encodeURIComponent(v.id)):'');
+    const originCell=origin
+      ?escapeHtml(origin)+' <a href="'+escapeHtml(origin)+'" target="_blank" rel="noopener">▶</a>'
+      :'';
     return '<tr>'
       +'<td>'+thumbCell+'</td>'
       +'<td class="title"><a href="'+href+'">'+escapeHtml(v.title)+'</a></td>'
-      +'<td class="date">'+(v.date||'')+'</td>'
+      +'<td class="origin">'+originCell+'</td>'
       +'</tr>';
   }).join('');
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    return {'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c];
   });
 }
 </script>
