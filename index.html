@@ -8,10 +8,7 @@
 :root{color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:#ffd0e0 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Ctext x='8' y='72' fill='%23ffb7cf' font-size='22' font-family='serif' transform='rotate(-18 110 60)'%3EKIRA CHALLENGE%3C/text%3E%3C/svg%3E");
-  color:#000;
-}
+body{background:#000;color:#000}
 .site{
   font-family:"MS Gothic","MS PGothic","굴림",Gulim,"돋움",Dotum,sans-serif;
   -webkit-font-smoothing:none;
@@ -19,6 +16,12 @@ body{
   font-smooth:never;
   text-rendering:optimizeSpeed;
   padding:10px;
+}
+.site,.site button,.site label,.site a,.site h1,.site p,.site td,.site div{
+  -webkit-font-smoothing:none;
+  -moz-osx-font-smoothing:unset;
+  font-smooth:never;
+  text-rendering:optimizeSpeed;
 }
 .frame{width:100%;max-width:980px;margin:0 auto;border:3px ridge #fff;background:#fffef6;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .maincol{vertical-align:top;padding:8px 10px 14px;background:#fffef8}
@@ -74,22 +77,38 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
   text-rendering:auto;
 }
 
-.mobile-exit-fs{display:none;position:absolute;top:10px;right:10px;z-index:2147483646;background:#ece9d8;color:#000;border:2px outset #fff;padding:4px 8px;font-size:13px;cursor:pointer;font-family:"굴림",Gulim,sans-serif;-webkit-font-smoothing:none}
+.mobile-exit-fs{
+  display:none;
+  position:absolute;
+  top:10px;
+  right:10px;
+  z-index:2147483646;
+  background:#ece9d8;
+  color:#000;
+  border:2px outset #fff;
+  padding:4px 8px;
+  font-size:13px;
+  cursor:pointer;
+  font-family:"굴림",Gulim,sans-serif;
+  -webkit-font-smoothing:none;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+}
 .player-wrap.mobile-fs .mobile-exit-fs,
 .player-wrap:fullscreen .mobile-exit-fs,
 .player-wrap:-webkit-full-screen .mobile-exit-fs{display:block}
+.mobile-exit-fs.show{opacity:1;pointer-events:auto}
 
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#ece9d8;padding:8px;border:2px outset #fff;margin-top:0}
 .controls button{background:#ece9d8;color:#000;border:2px outset #fff;border-radius:0;padding:4px 10px;font:inherit;cursor:pointer;-webkit-font-smoothing:none}
 .controls button:active{border-style:inset}
 .controls label{display:flex;gap:6px;align-items:center;color:#000;font-size:13px}
-.mobile-only-btn{display:none}
 @media(max-width:768px){
   .frame,.frame tbody,.frame tr,.frame td{display:block;width:auto}
   .titlebox h1{font-size:16px}
   .subtitle{bottom:calc(4% - 10px);font-size:17px}
   .controls{gap:6px}
-  .mobile-only-btn{display:inline-block}
 }
 </style>
 </head>
@@ -110,7 +129,6 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
   <div class="controls" id="ctrl">
     <button id="toggle" type="button">자막 켜짐</button>
     <button id="fsBtn" type="button">전체화면</button>
-    <button id="mobileFsBtn" class="mobile-only-btn" type="button">모바일 전체화면</button>
     <label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
     <label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
     <label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
@@ -132,14 +150,15 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
 </div>
 <script>
 const VIDEO_ID='dN0o20Hi9-w';
+const FS_FONT_SCALE=0.78;
 let player, cues=[], enabled=true, last=-1, currentFontSizeNum=29, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
 let windowedVideoH=0;
 let lastLayoutKey='';
 let layingOut=false;
+let exitHideTimer=null;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
 const fsBtn=document.getElementById('fsBtn');
-const mobileFsBtn=document.getElementById('mobileFsBtn');
 const mobileExitBtn=document.getElementById('mobileExitBtn');
 
 function parseTime(s){
@@ -220,9 +239,9 @@ function rememberWindowed(){
 function updateSubtitleFont(){
   if(isInFullscreen()){
     const base=windowedVideoH>60?windowedVideoH:240;
-    const ratio=currentFontSizeNum/base;
+    const ratio=(currentFontSizeNum/base)*FS_FONT_SCALE;
     const h=contentHeight();
-    subtitle.style.fontSize=Math.max(18, h*ratio)+'px';
+    subtitle.style.fontSize=Math.max(16, h*ratio)+'px';
   }else{
     subtitle.style.fontSize=currentFontSizeNum+'px';
     rememberWindowed();
@@ -232,6 +251,20 @@ function updateSubtitleFont(){
 function updateSubtitleFontSoon(){
   updateSubtitleFont();
   requestAnimationFrame(()=>requestAnimationFrame(updateSubtitleFont));
+}
+
+function hideExitBtn(){
+  mobileExitBtn.classList.remove('show');
+}
+
+function showExitTemporarily(){
+  if(!isInFullscreen()){
+    hideExitBtn();
+    return;
+  }
+  mobileExitBtn.classList.add('show');
+  clearTimeout(exitHideTimer);
+  exitHideTimer=setTimeout(hideExitBtn,4500);
 }
 
 function layoutMobileFs(){
@@ -278,7 +311,7 @@ function setMobileVirtualFullscreen(active){
   document.documentElement.classList.toggle('fs-lock', mobileFsActive);
   document.body.style.overflow=mobileFsActive?'hidden':'';
   updateMobileOrientationClass();
-  mobileFsBtn.textContent=mobileFsActive?'모바일 전체화면 종료':'모바일 전체화면';
+  if(!mobileFsActive) hideExitBtn();
   updateSubtitleFontSoon();
 }
 
@@ -327,12 +360,12 @@ function exitAnyFullscreen(){
   document.documentElement.classList.remove('fs-lock');
   document.body.style.overflow='';
   updateMobileOrientationClass();
+  hideExitBtn();
   try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   if(getFsElement()){
     const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
     if(exit){ try{ exit.call(document); }catch(e){} }
   }
-  mobileFsBtn.textContent='모바일 전체화면';
   fsBtn.textContent='전체화면';
   updateSubtitleFontSoon();
 }
@@ -343,14 +376,19 @@ fsBtn.onclick=()=>{
   else enterDesktopFullscreen();
 };
 
-mobileFsBtn.onclick=()=>{
-  if(isInFullscreen()) exitAnyFullscreen();
-  else enterMobileFullscreen();
-};
-
-mobileExitBtn.onclick=()=>{
+mobileExitBtn.onclick=e=>{
+  e.stopPropagation();
   exitAnyFullscreen();
 };
+
+function onFsActivity(){
+  if(isInFullscreen()) showExitTemporarily();
+}
+playerWrap.addEventListener('mousemove', onFsActivity);
+playerWrap.addEventListener('touchstart', onFsActivity, {passive:true});
+playerWrap.addEventListener('touchmove', onFsActivity, {passive:true});
+document.addEventListener('mousemove', onFsActivity);
+document.addEventListener('touchstart', onFsActivity, {passive:true});
 
 window.addEventListener('resize',()=>{
   if(mobileFsActive) layoutMobileFs();
@@ -368,6 +406,7 @@ function handleFullscreenChange(){
   const fsEl=getFsElement();
   if(!fsEl && !mobileFsActive){
     fsBtn.textContent='전체화면';
+    hideExitBtn();
   }else if(fsEl===playerWrap){
     fsBtn.textContent='전체화면 종료';
   }
