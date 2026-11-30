@@ -156,6 +156,11 @@ let windowedVideoH=0;
 let lastLayoutKey='';
 let layingOut=false;
 let exitHideTimer=null;
+let lastTimeSample=-1;
+let lastTimeAdvanceAt=0;
+let contentStarted=false;
+let adLikely=false;
+let hasPlayed=false;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
 const fsBtn=document.getElementById('fsBtn');
@@ -191,7 +196,7 @@ window.onYouTubeIframeAPIReady=()=>{
     playerVars:{playsinline:1,rel:0,fs:0,modestbranding:1},
     events:{
       onReady:()=>setInterval(syncSubtitle,100),
-      onStateChange:syncSubtitle,
+      onStateChange:onPlayerState,
       onError:()=>{}
     }
   });
@@ -417,13 +422,57 @@ function handleFullscreenChange(){
   document.addEventListener(ev,handleFullscreenChange);
 });
 
+function resetAdTracking(){
+  lastTimeSample=-1;
+  lastTimeAdvanceAt=0;
+  contentStarted=false;
+  adLikely=false;
+}
+
+function onPlayerState(e){
+  const s=e&&typeof e.data==='number'?e.data:(player&&player.getPlayerState?player.getPlayerState():-1);
+  if(s===1) hasPlayed=true;
+  if(s===-1||s===0||s===5) resetAdTracking();
+  syncSubtitle();
+}
+
+function updateAdState(t){
+  const now=Date.now();
+  let state=-1;
+  try{ if(player.getPlayerState) state=player.getPlayerState(); }catch(e){}
+  const playing=state===1;
+  if(lastTimeSample<0){
+    lastTimeSample=t;
+    lastTimeAdvanceAt=now;
+    return;
+  }
+  if(Math.abs(t-lastTimeSample)>0.08){
+    lastTimeSample=t;
+    lastTimeAdvanceAt=now;
+    if(t>0.25) contentStarted=true;
+    adLikely=false;
+    return;
+  }
+  const stalled=now-lastTimeAdvanceAt;
+  if(playing&&!contentStarted&&t<0.5&&stalled>1200){
+    adLikely=true;
+  }else if(playing&&contentStarted&&stalled>1400){
+    adLikely=true;
+  }
+}
+
 function syncSubtitle(){
   if(!player||typeof player.getCurrentTime!=='function'||!cues.length)return;
-  if(!enabled){
+  if(!enabled||!hasPlayed){
     if(last!==-1){last=-1;renderSubtitleText('');}
     return;
   }
   const t=player.getCurrentTime();
+  updateAdState(t);
+  if(adLikely){
+    if(last!==-1){last=-1;renderSubtitleText('');}
+    return;
+  }
   let lo=0,hi=cues.length-1,found=-1;
   while(lo<=hi){
     const mid=(lo+hi)>>1,c=cues[mid];
