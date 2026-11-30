@@ -18,26 +18,23 @@ body{
   -moz-osx-font-smoothing:unset;
   font-smooth:never;
   text-rendering:optimizeSpeed;
-  padding:18px 10px 28px;
-  line-height:2.35;
+  padding:10px;
 }
 .frame{width:100%;max-width:980px;margin:0 auto;border:3px ridge #fff;background:#fffef6;border-collapse:separate;border-spacing:0;table-layout:fixed}
-.maincol{vertical-align:top;padding:18px 16px 28px;background:#fffef8}
-.wel{text-align:center;color:#c00;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:20px;margin:6px 0 14px 18px;letter-spacing:2px;transform:rotate(-1.1deg);line-height:2.1}
-.titlebox{border:4px solid #e00000;background:#fff;padding:10px 12px;margin:8px 4px 16px 14px;transform:rotate(0.7deg)}
-.titlebox h1{margin:0;color:#0000cc;font-size:18px;line-height:2.2;text-align:center;font-weight:700}
-.mq{display:block;background:#ffffcc;color:#000;border:1px solid #cc9;padding:6px 0;margin:10px 22px 16px 6px;font-size:13px;line-height:2.4;transform:rotate(-0.45deg)}
-.rowbox{margin:18px 8px 10px 6px}
-.row{font-size:13px;line-height:2.7;margin:0 0 2px;padding:2px 4px}
-.row.a{margin-left:6px;transform:rotate(-0.35deg)}
-.row.b{margin-left:28px;transform:rotate(0.55deg)}
-.row.c{margin-left:14px;transform:rotate(-0.2deg)}
-.row a{color:#00c}
-hr.dot{border:none;border-top:2px dotted #f6a;margin:16px 10px 14px 22px;transform:rotate(0.4deg)}
-.note{margin:16px 12px 8px 20px;font-size:12px;line-height:2.8;color:#333;transform:rotate(0.6deg)}
+.maincol{vertical-align:top;padding:8px 10px 14px;background:#fffef8}
+.wel{text-align:center;color:#c00;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:20px;margin:2px 0 6px;letter-spacing:1px}
+.titlebox{border:4px solid #e00000;background:#fff;padding:6px 8px;margin:0 0 6px}
+.titlebox h1{margin:0;color:#0000cc;font-size:18px;line-height:1.45;text-align:center;font-weight:700}
+.mq{display:block;background:#ffffcc;color:#000;border:1px solid #cc9;padding:2px 0;margin:0 0 8px;font-size:13px}
+.news{font-size:13px;line-height:1.7;margin:0 0 8px}
+.news a{color:#00c}
+hr.dot{border:none;border-top:2px dotted #f6a;margin:8px 0}
+.note{margin-top:8px;font-size:12px;line-height:1.7;color:#333}
 .note a{color:#00c}
+.rows{width:100%;border-collapse:collapse;margin-top:8px}
+.rows td{border:1px solid #cc9;background:#fff;height:28px;padding:4px 8px;font-size:13px}
 
-.player-wrap{position:relative;display:block;width:100%;aspect-ratio:16/9;min-height:180px;background:#000;border:3px ridge #bbb;overflow:hidden;margin:8px 0 12px}
+.player-wrap{position:relative;display:block;width:100%;aspect-ratio:16/9;min-height:180px;background:#000;border:3px ridge #bbb;overflow:hidden}
 .player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player-wrap.mobile-fs.rotate-land iframe{transform:translateZ(0)}
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
@@ -82,13 +79,13 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
 .player-wrap:fullscreen .mobile-exit-fs,
 .player-wrap:-webkit-full-screen .mobile-exit-fs{display:block}
 
-.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#ece9d8;padding:10px 8px;border:2px outset #fff;margin:4px 10px 8px 2px;line-height:1.6;transform:rotate(-0.25deg)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#ece9d8;padding:8px;border:2px outset #fff;margin-top:0}
 .controls button{background:#ece9d8;color:#000;border:2px outset #fff;border-radius:0;padding:4px 10px;font:inherit;cursor:pointer;-webkit-font-smoothing:none}
 .controls button:active{border-style:inset}
 .controls label{display:flex;gap:6px;align-items:center;color:#000;font-size:13px}
-.status{display:none}
 .mobile-only-btn{display:none}
 @media(max-width:768px){
+  .frame,.frame tbody,.frame tr,.frame td{display:block;width:auto}
   .titlebox h1{font-size:16px}
   .subtitle{bottom:calc(4% - 10px);font-size:17px}
   .controls{gap:6px}
@@ -101,7 +98,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
 <table class="frame" cellspacing="0" cellpadding="0">
 <tr>
 <td class="maincol">
-  <div class="wel">★ Welcome to the Homepage ★</div>
+  <div class="wel"></div>
   <div class="titlebox"><h1>단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</h1></div>
   <marquee class="mq" scrollamount="4" behavior="scroll">★★★ 즐감하세요 ★★★</marquee>
 
@@ -111,20 +108,22 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
     <button type="button" id="mobileExitBtn" class="mobile-exit-fs">전체화면 닫기</button>
   </div>
   <div class="controls" id="ctrl">
-    <button id="toggle" type="button">자막 OFF</button>
+    <button id="toggle" type="button">자막 켜짐</button>
     <button id="fsBtn" type="button">전체화면</button>
     <button id="mobileFsBtn" class="mobile-only-btn" type="button">모바일 전체화면</button>
     <label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
     <label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
     <label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
-    <span id="status" class="status"></span>
   </div>
 
   <hr class="dot">
-  <div class="rowbox" id="info">
-    <div class="row a"></div>
-    <div class="row b"></div>
-    <div class="row c"><a href="https://www.youtube.com/watch?v=dN0o20Hi9-w" target="_blank" rel="noopener">원본 영상 : 甘い物に夢中のLになら、キラの情報を出しててもバレないだろ！</a></div>
+  <table class="rows">
+    <tr><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td></tr>
+  </table>
+  <div class="news" id="info">
+     <a href="https://www.youtube.com/watch?v=dN0o20Hi9-w" target="_blank" rel="noopener">원본 영상 : 甘い物に夢中のLになら、キラの情報を出しててもバレないだろ！</a>
   </div>
   <p class="note">비공식 팬 자막입니다. 영상은 원본 유튜브 플레이어에서 재생되며, 한국어 번역 자막은 별도로 표시됩니다. 영상 및 음원의 권리는 원저작권자에게 있습니다.</p>
 </td>
@@ -163,7 +162,7 @@ function parseSrt(src){
 }
 
 fetch('./subtitles.srt')
-  .then(r=>{if(!r.ok)throw Error('missing');return r.text();})
+  .then(r=>{if(!r.ok)throw Error();return r.text();})
   .then(t=>{cues=parseSrt(t);})
   .catch(()=>{});
 
@@ -279,7 +278,7 @@ function setMobileVirtualFullscreen(active){
   document.documentElement.classList.toggle('fs-lock', mobileFsActive);
   document.body.style.overflow=mobileFsActive?'hidden':'';
   updateMobileOrientationClass();
-  if(mobileFsBtn) mobileFsBtn.textContent=mobileFsActive?'모바일 전체화면 종료':'모바일 전체화면';
+  mobileFsBtn.textContent=mobileFsActive?'모바일 전체화면 종료':'모바일 전체화면';
   updateSubtitleFontSoon();
 }
 
@@ -333,7 +332,7 @@ function exitAnyFullscreen(){
     const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
     if(exit){ try{ exit.call(document); }catch(e){} }
   }
-  if(mobileFsBtn) mobileFsBtn.textContent='모바일 전체화면';
+  mobileFsBtn.textContent='모바일 전체화면';
   fsBtn.textContent='전체화면';
   updateSubtitleFontSoon();
 }
@@ -401,7 +400,7 @@ function syncSubtitle(){
 
 document.getElementById('toggle').onclick=()=>{
   enabled=!enabled;
-  document.getElementById('toggle').textContent=enabled?'자막 ON':'자막 OFF';
+  document.getElementById('toggle').textContent=enabled?'자막 켜짐':'자막 꺼짐';
   if(!enabled){last=-1;renderSubtitleText('');}
   else{last=-1;syncSubtitle();}
 };
