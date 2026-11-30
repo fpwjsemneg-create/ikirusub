@@ -1,53 +1,150 @@
-
 <!doctype html>
-
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</title>
 <style>
-:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--muted:#a8abb4;--accent:#8bd3c7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f4f5;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
-main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clamp(20px,4vw,30px);line-height:1.35;margin:0 0 18px}
-.player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px 12px 0 0;overflow:hidden}.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
-.player-wrap.mobile-fs{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;z-index:2147483640}
-.player-wrap.mobile-fs.rotate-land{width:100vh;height:100vw;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
-.mobile-exit-fs{display:none;position:fixed;top:12px;right:12px;z-index:2147483647;background:rgba(20,22,27,.85);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
-.player-wrap.mobile-fs ~ .mobile-exit-fs{display:block}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#ffd0e0 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Ctext x='8' y='72' fill='%23ffb7cf' font-size='22' font-family='serif' transform='rotate(-18 110 60)'%3EKIRA CHALLENGE%3C/text%3E%3C/svg%3E");
+  color:#000;
+}
+.site{
+  font-family:"MS Gothic","MS PGothic","굴림",Gulim,"돋움",Dotum,sans-serif;
+  -webkit-font-smoothing:none;
+  -moz-osx-font-smoothing:unset;
+  font-smooth:never;
+  text-rendering:optimizeSpeed;
+  padding:18px 10px 28px;
+  line-height:2.35;
+}
+.frame{width:100%;max-width:980px;margin:0 auto;border:3px ridge #fff;background:#fffef6;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.maincol{vertical-align:top;padding:18px 16px 28px;background:#fffef8}
+.wel{text-align:center;color:#c00;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:20px;margin:6px 0 14px 18px;letter-spacing:2px;transform:rotate(-1.1deg);line-height:2.1}
+.titlebox{border:4px solid #e00000;background:#fff;padding:10px 12px;margin:8px 4px 16px 14px;transform:rotate(0.7deg)}
+.titlebox h1{margin:0;color:#0000cc;font-size:18px;line-height:2.2;text-align:center;font-weight:700}
+.mq{display:block;background:#ffffcc;color:#000;border:1px solid #cc9;padding:6px 0;margin:10px 22px 16px 6px;font-size:13px;line-height:2.4;transform:rotate(-0.45deg)}
+.rowbox{margin:18px 8px 10px 6px}
+.row{font-size:13px;line-height:2.7;margin:0 0 2px;padding:2px 4px}
+.row.a{margin-left:6px;transform:rotate(-0.35deg)}
+.row.b{margin-left:28px;transform:rotate(0.55deg)}
+.row.c{margin-left:14px;transform:rotate(-0.2deg)}
+.row a{color:#00c}
+hr.dot{border:none;border-top:2px dotted #f6a;margin:16px 10px 14px 22px;transform:rotate(0.4deg)}
+.note{margin:16px 12px 8px 20px;font-size:12px;line-height:2.8;color:#333;transform:rotate(0.6deg)}
+.note a{color:#00c}
+
+.player-wrap{position:relative;display:block;width:100%;aspect-ratio:16/9;min-height:180px;background:#000;border:3px ridge #bbb;overflow:hidden;margin:8px 0 12px}
+.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player-wrap.mobile-fs.rotate-land iframe{transform:translateZ(0)}
+.player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
+.player-wrap.mobile-fs{
+  position:fixed !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  z-index:2147483640;
+  background:#000;
+  aspect-ratio:auto;
+  max-width:none;
+}
+.player-wrap.mobile-fs.rotate-land{
+  top:50% !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:auto !important;
+  transform:translate(-50%,-50%) rotate(90deg) !important;
+  transform-origin:center center;
+}
+.player-wrap.mobile-fs:not(.rotate-land){
+  top:0 !important;
+  left:0 !important;
+  right:auto !important;
+  bottom:auto !important;
+  transform:none !important;
+}
+html.fs-lock,html.fs-lock body{overflow:hidden;background:#000;height:100%}
+
 .subtitle{display:none;position:absolute;z-index:2147483647;left:50%;bottom:calc(5% - 10px);transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 10px;border-radius:6px;text-align:center;pointer-events:none;font-size:clamp(17px,2.8vw,29px);font-weight:750;line-height:1.45;color:white;text-shadow:0 2px 3px #000,2px 0 3px #000,-2px 0 3px #000,0 -2px 3px #000;background:rgba(0,0,0,.8);white-space:pre;overflow:visible}
-.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:14px 16px;border-radius:0 0 12px 12px}.controls button{background:#30343c;color:white;border:0;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}.controls button:hover{background:#414752}.controls label{display:flex;gap:8px;align-items:center;color:#e5e7eb;font-size:14px}.controls input{accent-color:var(--accent)}.status{margin-left:auto;color:var(--muted);font-size:12px}.note{margin-top:22px;color:var(--muted);font-size:13px;line-height:1.7}.note a{color:var(--accent)}
+.player-wrap{
+  font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-smooth:auto;
+  text-rendering:auto;
+}
+
+.mobile-exit-fs{display:none;position:absolute;top:10px;right:10px;z-index:2147483646;background:#ece9d8;color:#000;border:2px outset #fff;padding:4px 8px;font-size:13px;cursor:pointer;font-family:"굴림",Gulim,sans-serif;-webkit-font-smoothing:none}
+.player-wrap.mobile-fs .mobile-exit-fs,
+.player-wrap:fullscreen .mobile-exit-fs,
+.player-wrap:-webkit-full-screen .mobile-exit-fs{display:block}
+
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#ece9d8;padding:10px 8px;border:2px outset #fff;margin:4px 10px 8px 2px;line-height:1.6;transform:rotate(-0.25deg)}
+.controls button{background:#ece9d8;color:#000;border:2px outset #fff;border-radius:0;padding:4px 10px;font:inherit;cursor:pointer;-webkit-font-smoothing:none}
+.controls button:active{border-style:inset}
+.controls label{display:flex;gap:6px;align-items:center;color:#000;font-size:13px}
+.status{display:none}
 .mobile-only-btn{display:none}
-@media(max-width:768px){main{padding:18px 10px}.subtitle{bottom:calc(4% - 10px);font-size:17px}.controls{gap:8px}.status{width:100%;margin:0}.mobile-only-btn{display:inline-block}}
+@media(max-width:768px){
+  .titlebox h1{font-size:16px}
+  .subtitle{bottom:calc(4% - 10px);font-size:17px}
+  .controls{gap:6px}
+  .mobile-only-btn{display:inline-block}
+}
 </style>
 </head>
-<body><main>
-<h1 class="title">단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</h1>
-<div class="player-wrap" id="playerWrap"><div id="player"></div><div id="subtitle" class="subtitle" aria-live="off"></div></div>
-<button type="button" id="mobileExitBtn" class="mobile-exit-fs">전체화면 닫기</button>
-<div class="controls">
-<button id="toggle">자막 켜짐</button>
-<button id="fsBtn">전체화면</button>
-<button id="mobileFsBtn" class="mobile-only-btn">모바일 전체화면</button>
-<label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
-<label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
-<label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
-<span id="status" class="status"></span>
+<body>
+<div class="site" id="top">
+<table class="frame" cellspacing="0" cellpadding="0">
+<tr>
+<td class="maincol">
+  <div class="wel">★ Welcome to the Homepage ★</div>
+  <div class="titlebox"><h1>단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</h1></div>
+  <marquee class="mq" scrollamount="4" behavior="scroll">★★★ 즐감하세요 ★★★</marquee>
+
+  <div class="player-wrap" id="playerWrap">
+    <div id="player"></div>
+    <div id="subtitle" class="subtitle" aria-live="off"></div>
+    <button type="button" id="mobileExitBtn" class="mobile-exit-fs">전체화면 닫기</button>
+  </div>
+  <div class="controls" id="ctrl">
+    <button id="toggle" type="button">자막 OFF</button>
+    <button id="fsBtn" type="button">전체화면</button>
+    <button id="mobileFsBtn" class="mobile-only-btn" type="button">모바일 전체화면</button>
+    <label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
+    <label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
+    <label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
+    <span id="status" class="status"></span>
+  </div>
+
+  <hr class="dot">
+  <div class="rowbox" id="info">
+    <div class="row a"></div>
+    <div class="row b"></div>
+    <div class="row c"><a href="https://www.youtube.com/watch?v=dN0o20Hi9-w" target="_blank" rel="noopener">원본 영상 : 甘い物に夢中のLになら、キラの情報を出しててもバレないだろ！</a></div>
+  </div>
+  <p class="note">비공식 팬 자막입니다. 영상은 원본 유튜브 플레이어에서 재생되며, 한국어 번역 자막은 별도로 표시됩니다. 영상 및 음원의 권리는 원저작권자에게 있습니다.</p>
+</td>
+</tr>
+</table>
 </div>
-<p class="note">비공식 팬 자막입니다. 영상은 원본 유튜브 플레이어에서 재생되며, 한국어 번역 자막은 별도로 표시됩니다. 영상 및 음원의 권리는 원저작권자에게 있습니다.<br><a href="https://www.youtube.com/watch?v=dN0o20Hi9-w" target="_blank" rel="noopener">원본 영상 : 甘い物に夢中のLになら、キラの情報を出しててもバレないだろ！</a></p>
-</main>
 <script>
 const VIDEO_ID='dN0o20Hi9-w';
-let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
+let player, cues=[], enabled=true, last=-1, currentFontSizeNum=29, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
+let windowedVideoH=0;
+let lastLayoutKey='';
+let layingOut=false;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
 const fsBtn=document.getElementById('fsBtn');
 const mobileFsBtn=document.getElementById('mobileFsBtn');
 const mobileExitBtn=document.getElementById('mobileExitBtn');
-const statusEl=document.getElementById('status');
 
 function parseTime(s){
-  const m=s.trim().match(/(?:(\d+):)?(\d{2}):(\d{2}),./);
+  const m=s.trim().match(/(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{3})/);
   return m?(+(m[1]||0)*3600 + +m[2]*60 + +m[3] + +m[4]/1000):0;
 }
 
@@ -66,18 +163,18 @@ function parseSrt(src){
 }
 
 fetch('./subtitles.srt')
-  .then(r=>{if(!r.ok)throw Error('subtitles.srt를 찾을 수 없습니다.');return r.text();})
-  .then(t=>{cues=parseSrt(t);statusEl.textContent='';})
-  .catch(e=>{statusEl.textContent=e.message;});
+  .then(r=>{if(!r.ok)throw Error('missing');return r.text();})
+  .then(t=>{cues=parseSrt(t);})
+  .catch(()=>{});
 
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('player',{
     videoId:VIDEO_ID,
-    playerVars:{playsinline:1,rel:0,fs:0},
+    playerVars:{playsinline:1,rel:0,fs:0,modestbranding:1},
     events:{
       onReady:()=>setInterval(syncSubtitle,100),
       onStateChange:syncSubtitle,
-      onError:e=>{statusEl.textContent='유튜브 임베드 재생 오류 ('+e.data+')';}
+      onError:()=>{}
     }
   });
 };
@@ -96,71 +193,186 @@ function getFsElement(){
   return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null;
 }
 
+function isInFullscreen(){
+  return mobileFsActive || !!getFsElement();
+}
+
+function isCoarseOrNarrow(){
+  return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+}
+
+function isPortraitNow(){
+  return window.innerHeight>window.innerWidth+20;
+}
+
+function contentHeight(){
+  const h=playerWrap.clientHeight;
+  const w=playerWrap.clientWidth;
+  if(h<20||w<20) return Math.min(window.innerWidth, window.innerHeight);
+  return Math.min(h, w*9/16);
+}
+
+function rememberWindowed(){
+  if(isInFullscreen()) return;
+  const h=contentHeight();
+  if(h>60) windowedVideoH=h;
+}
+
+function updateSubtitleFont(){
+  if(isInFullscreen()){
+    const base=windowedVideoH>60?windowedVideoH:240;
+    const ratio=currentFontSizeNum/base;
+    const h=contentHeight();
+    subtitle.style.fontSize=Math.max(18, h*ratio)+'px';
+  }else{
+    subtitle.style.fontSize=currentFontSizeNum+'px';
+    rememberWindowed();
+  }
+}
+
+function updateSubtitleFontSoon(){
+  updateSubtitleFont();
+  requestAnimationFrame(()=>requestAnimationFrame(updateSubtitleFont));
+}
+
+function layoutMobileFs(){
+  if(!mobileFsActive||layingOut) return;
+  const vw=window.innerWidth;
+  const vh=window.innerHeight;
+  if(vw<50||vh<50) return;
+  const portrait=vh>vw+20;
+  const key=(portrait?'p':'l')+':'+vw+'x'+vh;
+  if(key===lastLayoutKey) return;
+  lastLayoutKey=key;
+  layingOut=true;
+  try{
+    playerWrap.classList.toggle('rotate-land', portrait);
+    if(portrait){
+      playerWrap.style.width=vh+'px';
+      playerWrap.style.height=vw+'px';
+    }else{
+      playerWrap.style.width=vw+'px';
+      playerWrap.style.height=vh+'px';
+    }
+  }finally{
+    layingOut=false;
+  }
+}
+
 function updateMobileOrientationClass(){
   if(!mobileFsActive){
     playerWrap.classList.remove('mobile-fs','rotate-land');
+    playerWrap.style.width='';
+    playerWrap.style.height='';
+    lastLayoutKey='';
     return;
   }
   playerWrap.classList.add('mobile-fs');
-  const isPortrait=window.innerHeight>window.innerWidth;
-  playerWrap.classList.toggle('rotate-land',isPortrait);
+  lastLayoutKey='';
+  layoutMobileFs();
+  updateSubtitleFontSoon();
 }
 
 function setMobileVirtualFullscreen(active){
-  mobileFsActive=Boolean(active);
+  if(active) rememberWindowed();
+  mobileFsActive=!!active;
+  document.documentElement.classList.toggle('fs-lock', mobileFsActive);
   document.body.style.overflow=mobileFsActive?'hidden':'';
   updateMobileOrientationClass();
-  mobileFsBtn.textContent=mobileFsActive?'가로 전체화면 종료':'모바일 가로 전체화면';
+  if(mobileFsBtn) mobileFsBtn.textContent=mobileFsActive?'모바일 전체화면 종료':'모바일 전체화면';
+  updateSubtitleFontSoon();
 }
 
-function enterWrapFullscreen(){
+function enterDesktopFullscreen(){
+  rememberWindowed();
   const req=playerWrap.requestFullscreen||playerWrap.webkitRequestFullscreen||playerWrap.msRequestFullscreen;
   if(req){
     const promise=req.call(playerWrap);
-    if(promise&&typeof promise.catch==='function'){
-      promise.catch(()=>setMobileVirtualFullscreen(true));
+    if(promise&&typeof promise.then==='function'){
+      promise.then(()=>updateSubtitleFontSoon()).catch(()=>enterMobileFullscreen());
     }
   }else{
-    setMobileVirtualFullscreen(true);
+    enterMobileFullscreen();
   }
+}
+
+async function enterMobileFullscreen(){
+  rememberWindowed();
+  const req=playerWrap.requestFullscreen||playerWrap.webkitRequestFullscreen||playerWrap.msRequestFullscreen;
+  if(req){
+    try{
+      await req.call(playerWrap);
+      let locked=false;
+      try{
+        if(screen.orientation&&screen.orientation.lock){
+          await screen.orientation.lock('landscape');
+          locked=true;
+        }
+      }catch(e){}
+      if(locked||!isPortraitNow()){
+        updateSubtitleFontSoon();
+        return;
+      }
+      const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+      if(exit&&getFsElement()){
+        try{ await exit.call(document); }catch(e){}
+      }
+    }catch(e){}
+  }
+  setMobileVirtualFullscreen(true);
 }
 
 function exitAnyFullscreen(){
-  if(mobileFsActive){
-    setMobileVirtualFullscreen(false);
-  }
+  mobileFsActive=false;
+  lastLayoutKey='';
+  document.documentElement.classList.remove('fs-lock');
+  document.body.style.overflow='';
+  updateMobileOrientationClass();
+  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   if(getFsElement()){
-    if(document.exitFullscreen)document.exitFullscreen();
-    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-    else if(document.msExitFullscreen)document.msExitFullscreen();
+    const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+    if(exit){ try{ exit.call(document); }catch(e){} }
   }
+  if(mobileFsBtn) mobileFsBtn.textContent='모바일 전체화면';
+  fsBtn.textContent='전체화면';
+  updateSubtitleFontSoon();
 }
 
 fsBtn.onclick=()=>{
-  if(getFsElement()===playerWrap||mobileFsActive)exitAnyFullscreen();
-  else enterWrapFullscreen();
+  if(isInFullscreen()) exitAnyFullscreen();
+  else if(isCoarseOrNarrow()) enterMobileFullscreen();
+  else enterDesktopFullscreen();
 };
 
 mobileFsBtn.onclick=()=>{
-  if(mobileFsActive)setMobileVirtualFullscreen(false);
-  else setMobileVirtualFullscreen(true);
+  if(isInFullscreen()) exitAnyFullscreen();
+  else enterMobileFullscreen();
 };
 
 mobileExitBtn.onclick=()=>{
-  setMobileVirtualFullscreen(false);
+  exitAnyFullscreen();
 };
 
-window.addEventListener('resize',updateMobileOrientationClass);
-window.addEventListener('orientationchange',()=>setTimeout(updateMobileOrientationClass,120));
+window.addEventListener('resize',()=>{
+  if(mobileFsActive) layoutMobileFs();
+  updateSubtitleFontSoon();
+});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{
+  if(mobileFsActive){
+    lastLayoutKey='';
+    layoutMobileFs();
+  }
+  updateSubtitleFontSoon();
+},80));
 
 function handleFullscreenChange(){
   const fsEl=getFsElement();
-  if(fsEl&&fsEl!==playerWrap){
-    exitAnyFullscreen();
-    setTimeout(enterWrapFullscreen,50);
-    return;
+  if(!fsEl && !mobileFsActive){
+    fsBtn.textContent='전체화면';
+  }else if(fsEl===playerWrap){
+    fsBtn.textContent='전체화면 종료';
   }
-  fsBtn.textContent=(fsEl===playerWrap)?'전체화면 종료':'전체화면 (자막 포함)';
+  updateSubtitleFontSoon();
 }
 
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
@@ -189,24 +401,28 @@ function syncSubtitle(){
 
 document.getElementById('toggle').onclick=()=>{
   enabled=!enabled;
-  document.getElementById('toggle').textContent=enabled?'자막 켜짐':'자막 꺼짐';
+  document.getElementById('toggle').textContent=enabled?'자막 ON':'자막 OFF';
   if(!enabled){last=-1;renderSubtitleText('');}
   else{last=-1;syncSubtitle();}
 };
 
 document.getElementById('size').oninput=e=>{
-  currentFontSize=e.target.value+'px';
-  subtitle.style.fontSize=currentFontSize;
+  currentFontSizeNum=Number(e.target.value);
+  updateSubtitleFont();
 };
 
 document.getElementById('bg').oninput=e=>{
   currentBgAlpha=e.target.value/100;
-  subtitle.style.backgroundrgba(0,0,0,${currentBgAlpha});
+  subtitle.style.background=`rgba(0,0,0,${currentBgAlpha})`;
 };
 
 document.getElementById('pos').oninput=e=>{
   currentBottom=Number(e.target.value);
-  subtitle.style.bottomcalc(${currentBottom}% - 10px);
+  subtitle.style.bottom=`calc(${currentBottom}% - 10px)`;
 };
-</script></body></html>
 
+updateSubtitleFont();
+window.addEventListener('load', rememberWindowed);
+</script>
+</body>
+</html>
