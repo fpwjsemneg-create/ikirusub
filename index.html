@@ -8,9 +8,10 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f4f5;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
 main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clamp(20px,4vw,30px);line-height:1.35;margin:0 0 18px}
 .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px 12px 0 0;overflow:hidden}.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.subtitle{display:none;position:absolute;z-index:2147483647;left:50%;bottom:calc(8% - 10px);transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 10px;border-radius:6px;text-align:center;pointer-events:none;font-size:clamp(17px,2.8vw,29px);font-weight:750;line-height:1.45;color:white;text-shadow:0 2px 3px #000,2px 0 3px #000,-2px 0 3px #000,0 -2px 3px #000;background:rgba(0,0,0,1);white-space:pre;overflow:visible}
+.player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.subtitle{display:none;position:absolute;z-index:2147483647;left:50%;bottom:calc(5% - 10px);transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 10px;border-radius:6px;text-align:center;pointer-events:none;font-size:clamp(17px,2.8vw,29px);font-weight:750;line-height:1.45;color:white;text-shadow:0 2px 3px #000,2px 0 3px #000,-2px 0 3px #000,0 -2px 3px #000;background:rgba(0,0,0,.8);white-space:pre;overflow:visible}
 .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:14px 16px;border-radius:0 0 12px 12px}.controls button{background:#30343c;color:white;border:0;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}.controls button:hover{background:#414752}.controls label{display:flex;gap:8px;align-items:center;color:#e5e7eb;font-size:14px}.controls input{accent-color:var(--accent)}.status{margin-left:auto;color:var(--muted);font-size:12px}.note{margin-top:22px;color:var(--muted);font-size:13px;line-height:1.7}.note a{color:var(--accent)}
-@media(max-width:600px){main{padding:18px 10px}.subtitle{bottom:calc(7% - 10px);font-size:17px}.controls{gap:8px}.status{width:100%;margin:0}}
+@media(max-width:600px){main{padding:18px 10px}.subtitle{bottom:calc(4% - 10px);font-size:17px}.controls{gap:8px}.status{width:100%;margin:0}}
 </style>
 </head>
 <body><main>
@@ -18,18 +19,20 @@ main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clam
 <div class="player-wrap" id="playerWrap"><div id="player"></div><div id="subtitle" class="subtitle" aria-live="off"></div></div>
 <div class="controls">
 <button id="toggle">자막 켜짐</button>
+<button id="fsBtn">전체화면 (자막 포함)</button>
 <label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
-<label>배경 <input id="bg" type="range" min="0" max="100" value="100"></label>
-<label>자막 위치 <input id="pos" type="range" min="-2" max="85" value="8"></label>
+<label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
+<label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
 <span id="status" class="status"></span>
 </div>
 <p class="note">비공식 팬 자막입니다. 영상은 원본 유튜브 플레이어에서 재생되며, 한국어 번역 자막은 별도로 표시됩니다. 영상 및 음원의 권리는 원저작권자에게 있습니다.<br><a href="https://www.youtube.com/watch?v=dN0o20Hi9-w" target="_blank" rel="noopener">원본 영상 : 甘い物に夢中のLになら、キラの情報を出しててもバレないだろ！</a></p>
 </main>
 <script>
 const VIDEO_ID='dN0o20Hi9-w';
-let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=1, currentBottom=8;
+let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=0.8, currentBottom=5;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
+const fsBtn=document.getElementById('fsBtn');
 const statusEl=document.getElementById('status');
 
 function parseTime(s){
@@ -59,7 +62,7 @@ fetch('./subtitles.srt')
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('player',{
     videoId:VIDEO_ID,
-    playerVars:{playsinline:1,rel:0},
+    playerVars:{playsinline:1,rel:0,fs:0},
     events:{
       onReady:()=>setInterval(syncSubtitle,100),
       onStateChange:syncSubtitle,
@@ -78,20 +81,42 @@ function renderSubtitleText(text){
   subtitle.textContent=show?text:'';
 }
 
-function syncFullscreenTarget(){
-  const fsEl=document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null;
-  const targetParent=fsEl||playerWrap;
-  if(subtitle.parentElement!==targetParent){
-    targetParent.appendChild(subtitle);
+function getFsElement(){
+  return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null;
+}
+
+function enterWrapFullscreen(){
+  if(playerWrap.requestFullscreen)playerWrap.requestFullscreen();
+  else if(playerWrap.webkitRequestFullscreen)playerWrap.webkitRequestFullscreen();
+  else if(playerWrap.msRequestFullscreen)playerWrap.msRequestFullscreen();
+}
+
+function exitAnyFullscreen(){
+  if(document.exitFullscreen)document.exitFullscreen();
+  else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  else if(document.msExitFullscreen)document.msExitFullscreen();
+}
+
+fsBtn.onclick=()=>{
+  if(getFsElement()===playerWrap)exitAnyFullscreen();
+  else enterWrapFullscreen();
+};
+
+function handleFullscreenChange(){
+  const fsEl=getFsElement();
+  if(fsEl&&fsEl!==playerWrap){
+    exitAnyFullscreen();
+    setTimeout(enterWrapFullscreen,50);
+    return;
   }
+  fsBtn.textContent=(fsEl===playerWrap)?'전체화면 종료':'전체화면 (자막 포함)';
 }
 
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
-  document.addEventListener(ev,syncFullscreenTarget);
+  document.addEventListener(ev,handleFullscreenChange);
 });
 
 function syncSubtitle(){
-  syncFullscreenTarget();
   if(!player||typeof player.getCurrentTime!=='function'||!cues.length)return;
   if(!enabled){
     if(last!==-1){last=-1;renderSubtitleText('');}
