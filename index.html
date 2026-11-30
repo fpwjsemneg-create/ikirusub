@@ -91,7 +91,8 @@ th{
   color:#aaa;
 }
 .note .point{color:#e00000}
-.ytlink{color:#8bd3c7;font-weight:700}
+.ytlink{color:#0000cc;font-weight:700;font-size:30pt;text-decoration:underline}
+.ytlink:hover{color:#e00000}
 @media(max-width:640px){
   .thumb{width:96px;height:72px}
 }
@@ -99,8 +100,8 @@ th{
 </head>
 <body>
 <div class="site">
-  <h1>자막 영상 <span class="point">목록</span></h1>
-  <p class="lead">썸네일을 누르거나 제목을 누르면 재생 페이지로 갑니다.</p>
+  <h1>번역한 영상 <span class="point">목록</span></h1>
+  <p class="lead">썸네일이나 제목을 누르면 창이 열립니다.</p>
   <div class="tablewrap">
     <table>
       <thead>
@@ -113,8 +114,8 @@ th{
       <tbody id="list"></tbody>
     </table>
   </div>
-  <p class="note"><a class="ytlink" href="https://www.youtube.com/playlist?list=PLYILGzHqKnis" target="_blank" rel="noopener">이키루모노타치 데스노트 재생목록</a></p>
-  <p class="note"><span class="point">by 냐크</span></p>
+<p class="note"><a class="ytlink" href="https://www.youtube.com/playlist?list=PLYILGzHqKnis" target="_blank" rel="noopener">이키루모노타치 데스노트 재생목록</a></p>
+  <p class="note"><span class="point">sub by Nyaku</span></p>
 </div>
 <script src="catalog.js"></script>
 <script>
@@ -131,7 +132,7 @@ if(!videos.length){
       :'<a href="'+href+'"><span class="thumb"></span></a>';
     const origin=v.origin||(v.id?('https://www.youtube.com/watch?v='+encodeURIComponent(v.id)):'');
     const originCell=origin
-      ?escapeHtml(origin)+' <a href="'+escapeHtml(origin)+'" target="_blank" rel="noopener">▶</a>'
+      ?'<a href="'+escapeHtml(origin)+'" target="_blank" rel="noopener" title="원본">▶</a>'
       :'';
     return '<tr>'
       +'<td>'+thumbCell+'</td>'
