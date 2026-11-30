@@ -9,17 +9,24 @@
 main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clamp(20px,4vw,30px);line-height:1.35;margin:0 0 18px}
 .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px 12px 0 0;overflow:hidden}.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.player-wrap.mobile-fs{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;z-index:2147483640}
+.player-wrap.mobile-fs.rotate-land{width:100vh;height:100vw;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+.mobile-exit-fs{display:none;position:fixed;top:12px;right:12px;z-index:2147483647;background:rgba(20,22,27,.85);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
+.player-wrap.mobile-fs ~ .mobile-exit-fs{display:block}
 .subtitle{display:none;position:absolute;z-index:2147483647;left:50%;bottom:calc(5% - 10px);transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 10px;border-radius:6px;text-align:center;pointer-events:none;font-size:clamp(17px,2.8vw,29px);font-weight:750;line-height:1.45;color:white;text-shadow:0 2px 3px #000,2px 0 3px #000,-2px 0 3px #000,0 -2px 3px #000;background:rgba(0,0,0,.8);white-space:pre;overflow:visible}
 .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:14px 16px;border-radius:0 0 12px 12px}.controls button{background:#30343c;color:white;border:0;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}.controls button:hover{background:#414752}.controls label{display:flex;gap:8px;align-items:center;color:#e5e7eb;font-size:14px}.controls input{accent-color:var(--accent)}.status{margin-left:auto;color:var(--muted);font-size:12px}.note{margin-top:22px;color:var(--muted);font-size:13px;line-height:1.7}.note a{color:var(--accent)}
-@media(max-width:600px){main{padding:18px 10px}.subtitle{bottom:calc(4% - 10px);font-size:17px}.controls{gap:8px}.status{width:100%;margin:0}}
+.mobile-only-btn{display:none}
+@media(max-width:768px){main{padding:18px 10px}.subtitle{bottom:calc(4% - 10px);font-size:17px}.controls{gap:8px}.status{width:100%;margin:0}.mobile-only-btn{display:inline-block}}
 </style>
 </head>
 <body><main>
 <h1 class="title">단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</h1>
 <div class="player-wrap" id="playerWrap"><div id="player"></div><div id="subtitle" class="subtitle" aria-live="off"></div></div>
+<button type="button" id="mobileExitBtn" class="mobile-exit-fs">전체화면 닫기</button>
 <div class="controls">
 <button id="toggle">자막 켜짐</button>
 <button id="fsBtn">전체화면 (자막 포함)</button>
+<button id="mobileFsBtn" class="mobile-only-btn">모바일 가로 전체화면</button>
 <label>글자 크기 <input id="size" type="range" min="16" max="40" value="29"></label>
 <label>배경 <input id="bg" type="range" min="0" max="100" value="80"></label>
 <label>자막 위치 <input id="pos" type="range" min="-5" max="85" value="5"></label>
@@ -29,10 +36,12 @@ main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clam
 </main>
 <script>
 const VIDEO_ID='dN0o20Hi9-w';
-let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=0.8, currentBottom=5;
+let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
 const fsBtn=document.getElementById('fsBtn');
+const mobileFsBtn=document.getElementById('mobileFsBtn');
+const mobileExitBtn=document.getElementById('mobileExitBtn');
 const statusEl=document.getElementById('status');
 
 function parseTime(s){
@@ -85,22 +94,62 @@ function getFsElement(){
   return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null;
 }
 
+function updateMobileOrientationClass(){
+  if(!mobileFsActive){
+    playerWrap.classList.remove('mobile-fs','rotate-land');
+    return;
+  }
+  playerWrap.classList.add('mobile-fs');
+  const isPortrait=window.innerHeight>window.innerWidth;
+  playerWrap.classList.toggle('rotate-land',isPortrait);
+}
+
+function setMobileVirtualFullscreen(active){
+  mobileFsActive=Boolean(active);
+  document.body.style.overflow=mobileFsActive?'hidden':'';
+  updateMobileOrientationClass();
+  mobileFsBtn.textContent=mobileFsActive?'가로 전체화면 종료':'모바일 가로 전체화면';
+}
+
 function enterWrapFullscreen(){
-  if(playerWrap.requestFullscreen)playerWrap.requestFullscreen();
-  else if(playerWrap.webkitRequestFullscreen)playerWrap.webkitRequestFullscreen();
-  else if(playerWrap.msRequestFullscreen)playerWrap.msRequestFullscreen();
+  const req=playerWrap.requestFullscreen||playerWrap.webkitRequestFullscreen||playerWrap.msRequestFullscreen;
+  if(req){
+    const promise=req.call(playerWrap);
+    if(promise&&typeof promise.catch==='function'){
+      promise.catch(()=>setMobileVirtualFullscreen(true));
+    }
+  }else{
+    setMobileVirtualFullscreen(true);
+  }
 }
 
 function exitAnyFullscreen(){
-  if(document.exitFullscreen)document.exitFullscreen();
-  else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-  else if(document.msExitFullscreen)document.msExitFullscreen();
+  if(mobileFsActive){
+    setMobileVirtualFullscreen(false);
+  }
+  if(getFsElement()){
+    if(document.exitFullscreen)document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    else if(document.msExitFullscreen)document.msExitFullscreen();
+  }
 }
 
 fsBtn.onclick=()=>{
-  if(getFsElement()===playerWrap)exitAnyFullscreen();
+  if(getFsElement()===playerWrap||mobileFsActive)exitAnyFullscreen();
   else enterWrapFullscreen();
 };
+
+mobileFsBtn.onclick=()=>{
+  if(mobileFsActive)setMobileVirtualFullscreen(false);
+  else setMobileVirtualFullscreen(true);
+};
+
+mobileExitBtn.onclick=()=>{
+  setMobileVirtualFullscreen(false);
+};
+
+window.addEventListener('resize',updateMobileOrientationClass);
+window.addEventListener('orientationchange',()=>setTimeout(updateMobileOrientationClass,120));
 
 function handleFullscreenChange(){
   const fsEl=getFsElement();
