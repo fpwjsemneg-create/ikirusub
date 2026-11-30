@@ -1,7 +1,9 @@
+
 <!doctype html>
+
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단것에 푹 빠진 L한테라면 키라의 정보를 흘려도 안 들키겠지?! 【키라 챌린지】</title>
 <style>
 :root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--muted:#a8abb4;--accent:#8bd3c7}
@@ -9,7 +11,7 @@
 main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clamp(20px,4vw,30px);line-height:1.35;margin:0 0 18px}
 .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px 12px 0 0;overflow:hidden}.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
-.player-wrap.mobile-fs{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;z-index:2147483640;background:#000}
+.player-wrap.mobile-fs{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;z-index:2147483640}
 .player-wrap.mobile-fs.rotate-land{width:100vh;height:100vw;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
 .mobile-exit-fs{display:none;position:fixed;top:12px;right:12px;z-index:2147483647;background:rgba(20,22,27,.85);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
 .player-wrap.mobile-fs ~ .mobile-exit-fs{display:block}
@@ -36,7 +38,7 @@ main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}.title{font-size:clam
 </main>
 <script>
 const VIDEO_ID='dN0o20Hi9-w';
-let player, cues=[], enabled=true, last=-1, currentFontSizeNum=29, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
+let player, cues=[], enabled=true, last=-1, currentFontSize=null, currentBgAlpha=0.8, currentBottom=5, mobileFsActive=false;
 const subtitle=document.getElementById('subtitle');
 const playerWrap=document.getElementById('playerWrap');
 const fsBtn=document.getElementById('fsBtn');
@@ -45,7 +47,7 @@ const mobileExitBtn=document.getElementById('mobileExitBtn');
 const statusEl=document.getElementById('status');
 
 function parseTime(s){
-  const m=s.trim().match(/(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{3})/);
+  const m=s.trim().match(/(?:(\d+):)?(\d{2}):(\d{2}),./);
   return m?(+(m[1]||0)*3600 + +m[2]*60 + +m[3] + +m[4]/1000):0;
 }
 
@@ -94,21 +96,6 @@ function getFsElement(){
   return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null;
 }
 
-function isInFullscreen(){
-  return mobileFsActive || getFsElement()===playerWrap;
-}
-
-function updateSubtitleFont(){
-  if(isInFullscreen()){
-    const h=playerWrap.clientHeight||window.innerHeight;
-    const factor=currentFontSizeNum/29;
-    const fontPx=Math.max(18, h*0.048*factor);
-    subtitle.style.fontSize=fontPx+'px';
-  }else{
-    subtitle.style.fontSize=currentFontSizeNum+'px';
-  }
-}
-
 function updateMobileOrientationClass(){
   if(!mobileFsActive){
     playerWrap.classList.remove('mobile-fs','rotate-land');
@@ -117,15 +104,13 @@ function updateMobileOrientationClass(){
   playerWrap.classList.add('mobile-fs');
   const isPortrait=window.innerHeight>window.innerWidth;
   playerWrap.classList.toggle('rotate-land',isPortrait);
-  updateSubtitleFont();
 }
 
 function setMobileVirtualFullscreen(active){
   mobileFsActive=Boolean(active);
   document.body.style.overflow=mobileFsActive?'hidden':'';
   updateMobileOrientationClass();
-  mobileFsBtn.textContent=mobileFsActive?'모바일 전체화면 종료':'모바일 전체화면';
-  updateSubtitleFont();
+  mobileFsBtn.textContent=mobileFsActive?'가로 전체화면 종료':'모바일 가로 전체화면';
 }
 
 function enterWrapFullscreen(){
@@ -157,25 +142,16 @@ fsBtn.onclick=()=>{
 };
 
 mobileFsBtn.onclick=()=>{
-  if(mobileFsActive||getFsElement()===playerWrap){
-    exitAnyFullscreen();
-  }else{
-    enterWrapFullscreen();
-  }
+  if(mobileFsActive)setMobileVirtualFullscreen(false);
+  else setMobileVirtualFullscreen(true);
 };
 
 mobileExitBtn.onclick=()=>{
-  exitAnyFullscreen();
+  setMobileVirtualFullscreen(false);
 };
 
-window.addEventListener('resize',()=>{
-  updateMobileOrientationClass();
-  updateSubtitleFont();
-});
-window.addEventListener('orientationchange',()=>setTimeout(()=>{
-  updateMobileOrientationClass();
-  updateSubtitleFont();
-},120));
+window.addEventListener('resize',updateMobileOrientationClass);
+window.addEventListener('orientationchange',()=>setTimeout(updateMobileOrientationClass,120));
 
 function handleFullscreenChange(){
   const fsEl=getFsElement();
@@ -185,7 +161,6 @@ function handleFullscreenChange(){
     return;
   }
   fsBtn.textContent=(fsEl===playerWrap)?'전체화면 종료':'전체화면 (자막 포함)';
-  updateSubtitleFont();
 }
 
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
@@ -220,20 +195,18 @@ document.getElementById('toggle').onclick=()=>{
 };
 
 document.getElementById('size').oninput=e=>{
-  currentFontSizeNum=Number(e.target.value);
-  updateSubtitleFont();
+  currentFontSize=e.target.value+'px';
+  subtitle.style.fontSize=currentFontSize;
 };
 
 document.getElementById('bg').oninput=e=>{
   currentBgAlpha=e.target.value/100;
-  subtitle.style.background=`rgba(0,0,0,${currentBgAlpha})`;
+  subtitle.style.backgroundrgba(0,0,0,${currentBgAlpha});
 };
 
 document.getElementById('pos').oninput=e=>{
   currentBottom=Number(e.target.value);
-  subtitle.style.bottom=`calc(${currentBottom}% - 10px)`;
+  subtitle.style.bottomcalc(${currentBottom}% - 10px);
 };
-
-// 초기 적용
-updateSubtitleFont();
 </script></body></html>
+
