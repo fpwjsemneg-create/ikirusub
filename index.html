@@ -79,6 +79,29 @@ th{
   color:#aaa;
 }
 .note .point{color:#e00000}
+.playlist{margin-top:22px}
+.playlist h2{
+  margin:0 0 8px;
+  font-size:16px;
+  text-align:center;
+  color:#fff;
+}
+.playlist h2 .point{color:#e00000}
+.playlist-box{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  background:#111;
+  border:3px ridge #bbb;
+  overflow:hidden;
+}
+.playlist-box iframe{
+  position:absolute;
+  inset:0;
+  width:100% !important;
+  height:100% !important;
+  border:0;
+}
 @media(max-width:640px){
   .date{display:none}
   .thumb{width:96px;height:72px}
@@ -87,7 +110,7 @@ th{
 </head>
 <body>
 <div class="site">
-  <h1>자막 영상 <span class="point">목록</span></h1>
+  <h1>번역한 영상 <span class="point">목록</span></h1>
   <p class="lead">썸네일을 누르거나 제목을 누르면 재생 페이지로 갑니다.</p>
   <div class="tablewrap">
     <table>
@@ -101,26 +124,38 @@ th{
       <tbody id="list"></tbody>
     </table>
   </div>
+  <div class="playlist">
+    <h2>유튜브 <span class="point">재생목록</span></h2>
+    <div class="playlist-box">
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/videoseries?si=6wHbAC2jluS_4eaI&amp;list=PLYILGzHqKnis" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
   <p class="note"><span class="point">by 냐크</span></p>
 </div>
 <script src="catalog.js"></script>
 <script>
 const list=document.getElementById('list');
-if(!Array.isArray(VIDEOS)||!VIDEOS.length){
+const videos=(typeof VIDEOS!=='undefined'&&Array.isArray(VIDEOS))?VIDEOS:[];
+if(!videos.length){
   list.innerHTML='<tr><td class="empty" colspan="3">아직 등록된 영상이 없습니다.</td></tr>';
 }else{
-  list.innerHTML=VIDEOS.map(v=>{
-    const href='player.html?v='+encodeURIComponent(v.id);
-    const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/mqdefault.jpg';
+  list.innerHTML=videos.map(function(v){
+    const href=v.page||('player.html?v='+encodeURIComponent(v.id||''));
+    const thumb=v.thumb||(v.id?('https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/mqdefault.jpg'):'');
+    const thumbCell=thumb
+      ?'<a href="'+href+'"><img class="thumb" src="'+thumb+'" alt=""></a>'
+      :'<a href="'+href+'"><span class="thumb"></span></a>';
     return '<tr>'
-      +'<td><a href="'+href+'"><img class="thumb" src="'+thumb+'" alt=""></a></td>'
+      +'<td>'+thumbCell+'</td>'
       +'<td class="title"><a href="'+href+'">'+escapeHtml(v.title)+'</a></td>'
       +'<td class="date">'+(v.date||'')+'</td>'
       +'</tr>';
   }).join('');
 }
 function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c];
+  });
 }
 </script>
 </body>
